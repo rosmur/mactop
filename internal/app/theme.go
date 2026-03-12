@@ -11,6 +11,7 @@ import (
 // themeOrder defines the order themes cycle through with 'c' key
 // To add a new theme: add to themeOrder and colorMap (if it has a color)
 var themeOrder = []string{
+	"modern",
 	"green",
 	"red",
 	"blue",
@@ -47,8 +48,34 @@ var themeOrder = []string{
 	"mocha",
 }
 
+// Modern theme palette - multi-color with distinct per-component colors (inspired by btop/Tokyo Night)
+var modernPalette = struct {
+	Primary   ui.Color // Main accent / borders
+	CPU       ui.Color // CPU gauge
+	GPU       ui.Color // GPU gauge
+	Memory    ui.Color // Memory gauge
+	ANE       ui.Color // ANE gauge
+	Power     ui.Color // Power widget
+	Network   ui.Color // Network widget
+	Process   ui.Color // Process list accent
+	Dimmed    ui.Color // Secondary/dimmed text
+	Subtle    ui.Color // Subtle borders and separators
+}{
+	Primary: ui.NewRGBColor(122, 162, 247), // Soft blue
+	CPU:     ui.NewRGBColor(158, 206, 106), // Green
+	GPU:     ui.NewRGBColor(187, 154, 247), // Purple
+	Memory:  ui.NewRGBColor(224, 175, 104), // Amber/gold
+	ANE:     ui.NewRGBColor(125, 207, 255), // Sky blue
+	Power:   ui.NewRGBColor(247, 118, 142), // Pink/rose
+	Network: ui.NewRGBColor(115, 218, 202), // Teal
+	Process: ui.NewRGBColor(169, 177, 214), // Muted lavender
+	Dimmed:  ui.NewRGBColor(86, 95, 137),   // Dimmed text
+	Subtle:  ui.NewRGBColor(59, 66, 97),    // Subtle borders
+}
+
 // colorMap maps theme names to their primary UI color
 var colorMap = map[string]ui.Color{
+	"modern":    ui.NewRGBColor(122, 162, 247), // Soft blue primary
 	"green":     ui.ColorGreen,
 	"red":       ui.ColorRed,
 	"blue":      ui.ColorBlue,
@@ -189,6 +216,77 @@ func update1977GaugeColors() {
 	styleGauge(gpuGauge, ui.ColorMagenta, SecondaryTextColor)
 	styleGauge(memoryGauge, ui.ColorBlue, SecondaryTextColor)
 	styleGauge(aneGauge, ui.ColorRed, SecondaryTextColor)
+}
+
+// applyModernTheme applies the modern multi-color theme to all widgets
+func applyModernTheme(lightMode bool) {
+	p := modernPalette
+	labelColor := p.Dimmed
+	if lightMode {
+		labelColor = ui.NewRGBColor(80, 80, 100)
+	}
+
+	// Gauges - each component gets its own color
+	styleGauge(cpuGauge, p.CPU, labelColor)
+	styleGauge(gpuGauge, p.GPU, labelColor)
+	styleGauge(memoryGauge, p.Memory, labelColor)
+	styleGauge(aneGauge, p.ANE, labelColor)
+
+	// Sparklines - power and GPU get their own colors
+	styleSparkline(sparkline, p.Power)
+	styleSparklineGroup(sparklineGroup, p.Power)
+	styleSparkline(gpuSparkline, p.GPU)
+	styleSparklineGroup(gpuSparklineGroup, p.GPU)
+	styleSparkline(tbNetSparklineIn, p.Network)
+	styleSparkline(tbNetSparklineOut, p.Power)
+	styleSparklineGroup(tbNetSparklineGroup, p.Network)
+
+	// Step charts
+	styleStepChart(gpuHistoryChart, p.GPU)
+	styleStepChart(powerHistoryChart, p.Power)
+	styleStepChart(memoryHistoryChart, p.Memory)
+	styleStepChart(cpuHistoryChart, p.CPU)
+
+	// Paragraphs
+	styleParagraph(PowerChart, p.Power)
+	styleParagraph(NetworkInfo, p.Network)
+	styleParagraph(modelText, p.Primary)
+	styleParagraph(helpText, p.Primary)
+	styleParagraph(tbInfoParagraph, p.Network)
+	styleParagraph(infoParagraph, p.Primary)
+
+	// Process list
+	if processList != nil {
+		processList.TextStyle = ui.NewStyle(p.Process, CurrentBgColor)
+		processList.SelectedStyle = ui.NewStyle(ui.NewRGBColor(26, 27, 38), p.Primary)
+		processList.BorderStyle.Fg = p.Subtle
+		processList.BorderStyle.Bg = CurrentBgColor
+		processList.TitleStyle.Fg = p.Primary
+		processList.TitleStyle.Bg = CurrentBgColor
+	}
+
+	// CPU Cores widget
+	if cpuCoreWidget != nil {
+		cpuCoreWidget.BorderStyle.Fg = p.CPU
+		cpuCoreWidget.BorderStyle.Bg = CurrentBgColor
+		cpuCoreWidget.TitleStyle.Fg = p.CPU
+		cpuCoreWidget.TitleStyle.Bg = CurrentBgColor
+	}
+
+	// Main block - use subtle borders for a cleaner look
+	if mainBlock != nil {
+		mainBlock.BorderStyle.Fg = p.Subtle
+		mainBlock.BorderStyle.Bg = CurrentBgColor
+		mainBlock.TitleStyle.Fg = p.Primary
+		mainBlock.TitleStyle.Bg = CurrentBgColor
+		mainBlock.TitleBottomStyle.Fg = p.Dimmed
+		mainBlock.TitleBottomStyle.Bg = CurrentBgColor
+	}
+}
+
+// IsModernTheme returns true if the current theme is the modern multi-color theme
+func IsModernTheme() bool {
+	return currentConfig.Theme == "modern"
 }
 
 func applyThemeToGauges(color ui.Color) {
@@ -366,11 +464,11 @@ func resolveThemeColor(colorName string) (ui.Color, string) {
 		return color, colorName
 	}
 
-	// Special 1977 theme or default to green
+	// Special 1977 theme or default to modern
 	if is1977 {
 		return ui.ColorGreen, colorName
 	}
-	return ui.ColorGreen, "green"
+	return modernPalette.Primary, "modern"
 }
 
 // setLightModeColors adjusts colors for light/dark mode
@@ -444,6 +542,11 @@ func applyTheme(colorName string, lightMode bool) {
 	color = setLightModeColors(lightMode, color)
 	setGlobalTheme(color)
 
+	if resolvedName == "modern" {
+		applyModernTheme(lightMode)
+		return
+	}
+
 	if resolvedName == "1977" {
 		update1977GaugeColors()
 		applyThemeToSparklines(color)
@@ -472,7 +575,7 @@ func GetThemeColor(colorName string) ui.Color {
 	}
 	color, ok := colorMap[colorName]
 	if !ok {
-		return ui.ColorGreen
+		return modernPalette.Primary
 	}
 	return color
 }
@@ -487,6 +590,7 @@ func GetThemeColorWithLightMode(colorName string, lightMode bool) ui.Color {
 
 // themeHexMap maps theme names to their hex color strings for text rendering
 var themeHexMap = map[string]string{
+	"modern":   "#7AA2F7",
 	"coffee":   "#C1A589",
 	"mint":     "#98FF98",
 	"babyblue": "#89CFF0",
@@ -525,6 +629,14 @@ func GetProcessTextColor(isCurrentUser bool) string {
 			if IsHexColor(currentConfig.CustomTheme.ProcessList) {
 				return currentConfig.CustomTheme.ProcessList
 			}
+		}
+
+		// Modern theme uses its own process list color
+		if IsModernTheme() {
+			if !isCurrentUser {
+				return "#565F89" // Dimmed for non-current user
+			}
+			return "#A9B1D6" // Muted lavender for current user
 		}
 
 		if IsLightMode {
@@ -580,7 +692,7 @@ func cycleTheme() {
 		if IsLightMode && currentColorName == "white" {
 			displayColorName = "black"
 		}
-		mainBlock.TitleBottomLeft = fmt.Sprintf(" %d/%d layout (%s) ", currentLayoutNum+1, totalLayouts, displayColorName)
+		mainBlock.TitleBottomLeft = fmt.Sprintf(" %d/%d layout \u2022 %s ", currentLayoutNum+1, totalLayouts, displayColorName)
 	}
 }
 

@@ -28,9 +28,12 @@ var (
 func setupUI() {
 	appleSiliconModel := getSOCInfo()
 	modelText, helpText, infoParagraph = w.NewParagraph(), w.NewParagraph(), w.NewParagraph()
-	modelText.Title = "Apple Silicon"
-	helpText.Title = "mactop help menu"
+	modelText.Title = " Apple Silicon "
+	modelText.BorderRounded = true
+	helpText.Title = " mactop help menu "
+	helpText.BorderRounded = true
 	infoParagraph.Text = "Loading..."
+	infoParagraph.BorderRounded = true
 	modelName := appleSiliconModel.Name
 	if modelName == "" {
 		modelName = "Unknown Model"
@@ -70,25 +73,28 @@ func setupUI() {
 	processList.SelectedStyle = ui.NewStyle(ui.ColorBlack, ui.ColorGreen)
 	processList.Rows = []string{}
 	processList.SelectedRow = 0
+	processList.BorderRounded = true
 
 	gauges := []*w.Gauge{
 		w.NewGauge(), w.NewGauge(), w.NewGauge(), w.NewGauge(),
 	}
-	titles := []string{"E-CPU Usage", "P-CPU Usage", "GPU Usage", "Memory Usage", "ANE Usage"}
+	titles := []string{"CPU", "GPU", "Memory", "ANE"}
 	for i, gauge := range gauges {
 		gauge.Percent = 0
 		gauge.Title = titles[i]
-		gauge.Percent = 0
-		gauge.Title = titles[i]
+		gauge.BorderRounded = true
 	}
 	cpuGauge, gpuGauge, memoryGauge, aneGauge = gauges[0], gauges[1], gauges[2], gauges[3]
 
 	PowerChart, NetworkInfo = w.NewParagraph(), w.NewParagraph()
-	PowerChart.Title, NetworkInfo.Title = "Power Usage", "Network & Disk"
+	PowerChart.Title, NetworkInfo.Title = " Power ", " Network & Disk "
+	PowerChart.BorderRounded = true
+	NetworkInfo.BorderRounded = true
 
 	tbInfoParagraph = w.NewParagraph()
-	tbInfoParagraph.Title = "Thunderbolt / RDMA"
+	tbInfoParagraph.Title = " Thunderbolt / RDMA "
 	tbInfoParagraph.Text = "Loading Thunderbolt Info..."
+	tbInfoParagraph.BorderRounded = true
 	go func() {
 		description := GetThunderboltDescription()
 		tbInfoMutex.Lock()
@@ -101,10 +107,10 @@ func setupUI() {
 	mainBlock.Title = " mactop "
 	mainBlock.TitleRight = " " + version + " "
 	mainBlock.TitleAlignment = ui.AlignLeft
-	mainBlock.TitleBottomLeft = fmt.Sprintf(" %d/%d layout (%s) ", currentLayoutNum, totalLayouts, currentColorName)
-	mainBlock.TitleBottom = " Info: i | Layout: l | Color: c | BG: b | Exit: q "
+	mainBlock.TitleBottomLeft = fmt.Sprintf(" %d/%d layout \u2022 %s ", currentLayoutNum, totalLayouts, currentColorName)
+	mainBlock.TitleBottom = " i:info  l:layout  c:color  b:bg  q:exit "
 	mainBlock.TitleBottomAlignment = ui.AlignCenter
-	mainBlock.TitleBottomRight = fmt.Sprintf(" -/+ %dms ", updateInterval)
+	mainBlock.TitleBottomRight = fmt.Sprintf(" \u25B2\u25BC %dms ", updateInterval)
 
 	termWidth, termHeight := ui.TerminalDimensions()
 	UpdateCachedTerminalDimensions(termWidth, termHeight)
@@ -126,12 +132,14 @@ func setupUI() {
 	sparkline.Data = powerValues
 
 	sparklineGroup = w.NewSparklineGroup(sparkline)
+	sparklineGroup.BorderRounded = true
 
 	gpuSparkline = w.NewSparkline()
 	gpuSparkline.MaxHeight = 100
 	gpuSparkline.Data = gpuValues
 	gpuSparklineGroup = w.NewSparklineGroup(gpuSparkline)
-	gpuSparklineGroup.Title = "GPU Usage History"
+	gpuSparklineGroup.Title = " GPU Usage History "
+	gpuSparklineGroup.BorderRounded = true
 
 	// TB Net sparklines
 	tbNetSparklineIn = w.NewSparkline()
@@ -145,44 +153,50 @@ func setupUI() {
 	tbNetSparklineOut.TitleStyle.Fg = ui.ColorMagenta
 
 	tbNetSparklineGroup = w.NewSparklineGroup(tbNetSparklineIn, tbNetSparklineOut)
-	tbNetSparklineGroup.Title = "TB Net ↓0/s ↑0/s"
+	tbNetSparklineGroup.Title = " TB Net \u2193 0/s \u2191 0/s "
+	tbNetSparklineGroup.BorderRounded = true
 
 	// StepChart widgets for History layout
 	gpuHistoryChart = w.NewStepChart()
-	gpuHistoryChart.Title = "GPU Usage History"
+	gpuHistoryChart.Title = " GPU Usage History "
 	gpuHistoryChart.ShowAxes = false
 	gpuHistoryChart.ShowRightAxis = true
 	gpuHistoryChart.LineColors = []ui.Color{ui.ColorGreen}
+	gpuHistoryChart.BorderRounded = true
 
 	powerHistoryChart = w.NewStepChart()
-	powerHistoryChart.Title = "Power History"
+	powerHistoryChart.Title = " Power History "
 	powerHistoryChart.ShowAxes = false
 	powerHistoryChart.ShowRightAxis = true
 	powerHistoryChart.LineColors = []ui.Color{ui.ColorYellow}
+	powerHistoryChart.BorderRounded = true
 
 	memoryHistoryChart = w.NewStepChart()
-	memoryHistoryChart.Title = "Memory/Swap History"
+	memoryHistoryChart.Title = " Memory/Swap History "
 	memoryHistoryChart.ShowAxes = false
 	memoryHistoryChart.ShowRightAxis = true
 	memoryHistoryChart.LineColors = []ui.Color{ui.ColorBlue, ui.ColorMagenta}
+	memoryHistoryChart.BorderRounded = true
 
 	cpuHistoryChart = w.NewStepChart()
-	cpuHistoryChart.Title = "CPU Usage History"
+	cpuHistoryChart.Title = " CPU Usage History "
 	cpuHistoryChart.ShowAxes = false
 	cpuHistoryChart.ShowRightAxis = true
 	cpuHistoryChart.LineColors = []ui.Color{ui.ColorGreen}
+	cpuHistoryChart.BorderRounded = true
 
 	updateProcessList()
 
 	cpuCoreWidget = NewCPUCoreWidget(appleSiliconModel)
+	cpuCoreWidget.BorderRounded = true
 	eCoreCount = appleSiliconModel.ECoreCount
 	pCoreCount = appleSiliconModel.PCoreCount
-	cpuCoreWidget.Title = fmt.Sprintf("%d Cores (%dE/%dP)",
+	cpuCoreWidget.Title = fmt.Sprintf(" CPU %dC (%dE/%dP) ",
 		eCoreCount+pCoreCount,
 		eCoreCount,
 		pCoreCount,
 	)
-	cpuGauge.Title = fmt.Sprintf("%d Cores (%dE/%dP)",
+	cpuGauge.Title = fmt.Sprintf(" CPU %dC (%dE/%dP) ",
 		eCoreCount+pCoreCount,
 		eCoreCount,
 		pCoreCount,
@@ -221,7 +235,7 @@ func updateModelText() {
 		gpuCoreCountStr = fmt.Sprintf("%d", gpuCoreCount)
 	}
 
-	modelText.Text = fmt.Sprintf("%s\n%d Cores\n%d E-Cores\n%d P-Cores\n%s GPU Cores",
+	modelText.Text = fmt.Sprintf("%s\n%dC (%dE/%dP) \u2022 %s GPU",
 		modelName,
 		eCoreCount+pCoreCount,
 		eCoreCount,
@@ -231,7 +245,7 @@ func updateModelText() {
 }
 
 func updateIntervalText() {
-	mainBlock.TitleBottomRight = fmt.Sprintf(" -/+ %dms ", updateInterval)
+	mainBlock.TitleBottomRight = fmt.Sprintf(" \u25B2\u25BC %dms ", updateInterval)
 }
 
 func updateInfoUI() {
@@ -264,47 +278,47 @@ func updateHelpText() {
 		prometheusStatus = fmt.Sprintf("Enabled (Port: %s)", prometheusPort)
 	}
 	fullText := fmt.Sprintf(
-		"mactop is open source monitoring tool for Apple Silicon authored by Carsen Klock in Go Lang!\n\n"+
-			"Repo: github.com/metaspartan/mactop\n\n"+
-			"----Current Settings----\n"+
-			"Prometheus Metrics: %s\n"+
-			"Version: %s\n"+
-			"Layout: %s\n"+
-			"Foreground Color: %s\n"+
-			"Background Color: %s\n"+
-			"Update Interval: %dms\n\n"+
-			"----Controls----\n"+
-			"- r: Refresh the UI data manually\n"+
-			"- c: Cycle through UI color themes\n"+
-			"- b: Cycle through UI background colors\n"+
-			"- p: Toggle party mode (color cycling)\n"+
-			"- l: Cycle through the 17 available layouts\n"+
-			"- i: Toggle information layout\n"+
-			"- F9: Kill selected process (y/n confirm)\n"+
-			"- f: Freeze the process list\n"+
-			"- /: Search process list\n"+
-			"- g/G: Jump to top/bottom of process list\n"+
-			"- + or -: Adjust update interval (faster/slower)\n"+
-			"- h or ?: Toggle this help menu\n"+
-			"- j/k or ↓/↑: Scroll help text\n"+
-			"- q or <C-c>: Quit the application\n\n"+
-			"----Start Flags----\n"+
-			"--help, -h: Show this help menu\n"+
-			"--version, -v: Show the version of mactop\n"+
-			"--interval, -i: Set the update interval in milliseconds. Default is 1000.\n"+
-			"--prometheus, -p: Set and enable a Prometheus metrics port. Default is none. (e.g. --prometheus=9090)\n"+
-			"--headless: Run in headless mode (no TUI, output to stdout)\n"+
-			"--format: Output format for headless mode (json, yaml, xml, csv, toon). Default is json.\n"+
-			"--pretty: Pretty print output in headless mode\n"+
-			"--count: Number of samples to collect in headless mode (0 = infinite)\n"+
-			"--dump-ioreport, -d: Dump all available IOReport channels and exit\n"+
-			"--unit-network: Network unit: auto, byte, kb, mb, gb (default: auto)\n"+
-			"--unit-disk: Disk unit: auto, byte, kb, mb, gb (default: auto)\n"+
-			"--unit-temp: Temperature unit: celsius, fahrenheit (default: celsius)\n"+
-			"--foreground: Set the UI foreground color (named or hex, e.g., green, #9580FF)\n"+
-			"--bg: Set the UI background color (named or hex, e.g., mocha-base, #22212C)\n"+
-			"--menubar: Run as a macOS menu bar status item (no TUI)\n\n"+
-			"Theme File: Create ~/.mactop/theme.json for custom colors:\n"+
+		"mactop \u2022 open source Apple Silicon monitor by Carsen Klock\n\n"+
+			"github.com/metaspartan/mactop\n\n"+
+			"\u2500\u2500 Current Settings \u2500\u2500\n"+
+			"Prometheus  %s\n"+
+			"Version     %s\n"+
+			"Layout      %s\n"+
+			"Theme       %s\n"+
+			"Background  %s\n"+
+			"Interval    %dms\n\n"+
+			"\u2500\u2500 Controls \u2500\u2500\n"+
+			"  r       Refresh UI data\n"+
+			"  c       Cycle color themes\n"+
+			"  b       Cycle backgrounds\n"+
+			"  p       Party mode\n"+
+			"  l       Cycle layouts\n"+
+			"  i       Info panel\n"+
+			"  F9      Kill process\n"+
+			"  f       Freeze process list\n"+
+			"  /       Search processes\n"+
+			"  g/G     Jump top/bottom\n"+
+			"  +/-     Adjust interval\n"+
+			"  h/?     This help menu\n"+
+			"  j/k     Scroll\n"+
+			"  q       Quit\n\n"+
+			"\u2500\u2500 Flags \u2500\u2500\n"+
+			"  --help, -h         Show help\n"+
+			"  --version, -v      Show version\n"+
+			"  --interval, -i     Update interval (ms)\n"+
+			"  --prometheus, -p   Prometheus port\n"+
+			"  --headless         Headless mode\n"+
+			"  --format           Output format\n"+
+			"  --pretty           Pretty print\n"+
+			"  --count            Sample count\n"+
+			"  --dump-ioreport    Dump IOReport\n"+
+			"  --unit-network     Network unit\n"+
+			"  --unit-disk        Disk unit\n"+
+			"  --unit-temp        Temp unit\n"+
+			"  --foreground       UI foreground\n"+
+			"  --bg               UI background\n"+
+			"  --menubar          Menu bar mode\n\n"+
+			"Custom theme: ~/.mactop/theme.json\n"+
 			"{\"foreground\": \"#9580FF\", \"background\": \"#22212C\"}\n\n",
 		prometheusStatus,
 		version,
@@ -460,7 +474,7 @@ func applyInitialTheme(colorName string, setColor bool) {
 		applyTheme(colorName, IsLightMode)
 	} else {
 		if currentConfig.Theme == "" {
-			currentConfig.Theme = "green"
+			currentConfig.Theme = "modern"
 		}
 		applyTheme(currentConfig.Theme, IsLightMode)
 	}
@@ -629,7 +643,7 @@ func Run() {
 	if termWidth < 93 {
 		mainBlock.TitleBottom = ""
 	} else {
-		mainBlock.TitleBottom = " Info: i | Layout: l | Color: c | BG: b | Exit: q "
+		mainBlock.TitleBottom = " i:info  l:layout  c:color  b:bg  q:exit"
 	}
 	if termWidth > 2 && termHeight > 2 {
 		grid.SetRect(1, 1, termWidth-1, termHeight-1)
@@ -724,9 +738,9 @@ func updateTotalPowerChart(watts float64) {
 	}
 	sparkline.Data = powerValues
 	sparkline.MaxVal = 8
-	sparklineGroup.Title = fmt.Sprintf("%.2f W Total (Max: %.2f W)", watts, maxPowerSeen)
+	sparklineGroup.Title = fmt.Sprintf(" %.1fW Total \u2022 Max: %.1fW ", watts, maxPowerSeen)
 	thermalStr, _ := getThermalStateString()
-	sparkline.Title = fmt.Sprintf("Avg: %.2f W | %s", avgWatts, thermalStr)
+	sparkline.Title = fmt.Sprintf("Avg: %.1fW \u2022 %s", avgWatts, thermalStr)
 
 	// Update power history StepChart - use terminal width for reliable slicing
 	if powerHistoryChart != nil {
@@ -739,7 +753,7 @@ func updateTotalPowerChart(watts float64) {
 		powerHistoryChart.Data = [][]float64{visibleData}
 		powerHistoryChart.MaxVal = maxPowerSeen * 1.1
 		powerHistoryChart.DataLabels = []string{fmt.Sprintf("%.1fW", watts)}
-		powerHistoryChart.Title = fmt.Sprintf("Power History (Avg: %.1fW, Max: %.1fW)", avgWatts, maxPowerSeen)
+		powerHistoryChart.Title = fmt.Sprintf(" Power History \u2022 Avg: %.1fW \u2022 Max: %.1fW ", avgWatts, maxPowerSeen)
 	}
 }
 
@@ -809,7 +823,7 @@ func updateCPUHistory(totalUsage float64) {
 			cpuHistoryChart.Data = [][]float64{visibleData}
 			cpuHistoryChart.MaxVal = scaleMax
 			cpuHistoryChart.DataLabels = []string{fmt.Sprintf("%.0f%%", totalUsage)}
-			cpuHistoryChart.Title = fmt.Sprintf("CPU Usage History (%.1f%%)", totalUsage)
+			cpuHistoryChart.Title = fmt.Sprintf(" CPU Usage History \u2022 %.1f%% ", totalUsage)
 		}
 	}
 }
@@ -843,7 +857,7 @@ func updateMemoryHistory(memoryMetrics MemoryMetrics) {
 			fmt.Sprintf("%.1fGB", usedGB),
 			fmt.Sprintf("%.1fGB", swapGB),
 		}
-		memoryHistoryChart.Title = fmt.Sprintf("Mem: %.1f/%.1fGB, Swap: %.1fGB",
+		memoryHistoryChart.Title = fmt.Sprintf(" Memory \u2022 %.1f/%.1fGB \u2022 Swap: %.1fGB ",
 			usedGB, totalGB, swapGB)
 	}
 }
@@ -860,9 +874,9 @@ func finalizeCPUUI(totalUsage float64, coreUsages []float64, cpuMetrics CPUMetri
 
 func updateCPUGaugeTitles(totalUsage float64, cpuMetrics CPUMetrics) {
 	if isCompactLayout() {
-		cpuGauge.Title = fmt.Sprintf("CPU %.0f%% %s", totalUsage, formatTemp(cpuMetrics.CPUTemp))
+		cpuGauge.Title = fmt.Sprintf(" CPU %.0f%%  %s ", totalUsage, formatTemp(cpuMetrics.CPUTemp))
 	} else {
-		cpuGauge.Title = fmt.Sprintf("%d Cores (%dE/%dP) %.2f%% (%s)",
+		cpuGauge.Title = fmt.Sprintf(" CPU %dC (%dE/%dP) \u2022 %.1f%% \u2022 %s ",
 			cpuCoreWidget.eCoreCount+cpuCoreWidget.pCoreCount,
 			cpuCoreWidget.eCoreCount,
 			cpuCoreWidget.pCoreCount,
@@ -870,7 +884,7 @@ func updateCPUGaugeTitles(totalUsage float64, cpuMetrics CPUMetrics) {
 			formatTemp(cpuMetrics.CPUTemp),
 		)
 	}
-	cpuCoreWidget.Title = fmt.Sprintf("%d Cores (%dE/%dP) %.2f%% (%s)",
+	cpuCoreWidget.Title = fmt.Sprintf(" CPU %dC (%dE/%dP) \u2022 %.1f%% \u2022 %s ",
 		cpuCoreWidget.eCoreCount+cpuCoreWidget.pCoreCount,
 		cpuCoreWidget.eCoreCount,
 		cpuCoreWidget.pCoreCount,
@@ -879,17 +893,16 @@ func updateCPUGaugeTitles(totalUsage float64, cpuMetrics CPUMetrics) {
 	)
 	aneUtil := float64(cpuMetrics.ANEW / 1 / 8.0 * 100)
 	if isCompactLayout() {
-		aneGauge.Title = fmt.Sprintf("ANE %.1fW", cpuMetrics.ANEW)
+		aneGauge.Title = fmt.Sprintf(" ANE %.1fW ", cpuMetrics.ANEW)
 	} else {
-		aneGauge.Title = fmt.Sprintf("ANE Usage: %.2f%% @ %.2f W", aneUtil, cpuMetrics.ANEW)
+		aneGauge.Title = fmt.Sprintf(" ANE \u2022 %.1f%% \u2022 %.2fW ", aneUtil, cpuMetrics.ANEW)
 	}
 	aneGauge.Percent = int(aneUtil)
 }
 
 func updatePowerChartText(cpuMetrics CPUMetrics, thermalStr string) {
-	PowerChart.Title = "Power Usage"
+	PowerChart.Title = " Power "
 	if isCompactLayout() {
-		PowerChart.Title = "Power"
 		PowerChart.Text = fmt.Sprintf("C:%.1fW G:%.1fW\nA:%.1fW D:%.1fW\nTot:%.1fW %s",
 			cpuMetrics.CPUW,
 			cpuMetrics.GPUW+cpuMetrics.GPUSRAMW,
@@ -899,7 +912,7 @@ func updatePowerChartText(cpuMetrics CPUMetrics, thermalStr string) {
 			thermalStr,
 		)
 	} else {
-		PowerChart.Text = fmt.Sprintf("CPU: %.2f W | GPU: %.2f W\nANE: %.2f W | DRAM: %.2f W\nSystem: %.2f W\nTotal: %.2f W\nThermals: %s",
+		PowerChart.Text = fmt.Sprintf("CPU  %.2fW  \u2502  GPU  %.2fW\nANE  %.2fW  \u2502  DRAM %.2fW\nSys  %.2fW  \u2502  Total %.2fW\n%s",
 			cpuMetrics.CPUW,
 			cpuMetrics.GPUW+cpuMetrics.GPUSRAMW,
 			cpuMetrics.ANEW,
@@ -913,9 +926,13 @@ func updatePowerChartText(cpuMetrics CPUMetrics, thermalStr string) {
 
 func updateMemoryGaugeTitle(memoryMetrics MemoryMetrics) {
 	if isCompactLayout() {
-		memoryGauge.Title = fmt.Sprintf("Mem %.0f/%.0fG", float64(memoryMetrics.Used)/1024/1024/1024, float64(memoryMetrics.Total)/1024/1024/1024)
+		memoryGauge.Title = fmt.Sprintf(" Mem %.0f/%.0fG ", float64(memoryMetrics.Used)/1024/1024/1024, float64(memoryMetrics.Total)/1024/1024/1024)
 	} else {
-		memoryGauge.Title = fmt.Sprintf("Memory: %.2f GB / %.2f GB (Swap: %.2f/%.2f GB)", float64(memoryMetrics.Used)/1024/1024/1024, float64(memoryMetrics.Total)/1024/1024/1024, float64(memoryMetrics.SwapUsed)/1024/1024/1024, float64(memoryMetrics.SwapTotal)/1024/1024/1024)
+		memoryGauge.Title = fmt.Sprintf(" Memory \u2022 %.1f/%.1fGB \u2022 Swap: %.1f/%.1fGB ",
+			float64(memoryMetrics.Used)/1024/1024/1024,
+			float64(memoryMetrics.Total)/1024/1024/1024,
+			float64(memoryMetrics.SwapUsed)/1024/1024/1024,
+			float64(memoryMetrics.SwapTotal)/1024/1024/1024)
 	}
 }
 
@@ -980,15 +997,15 @@ func updateCPUPrometheusMetrics(totalUsage, ecoreAvg, pcoreAvg float64, coreUsag
 func updateGPUUI(gpuMetrics GPUMetrics) {
 	if isCompactLayout() {
 		if gpuMetrics.Temp > 0 {
-			gpuGauge.Title = fmt.Sprintf("GPU %d%% %s", int(gpuMetrics.ActivePercent), formatTemp(float64(gpuMetrics.Temp)))
+			gpuGauge.Title = fmt.Sprintf(" GPU %d%%  %s ", int(gpuMetrics.ActivePercent), formatTemp(float64(gpuMetrics.Temp)))
 		} else {
-			gpuGauge.Title = fmt.Sprintf("GPU %d%% %dMHz", int(gpuMetrics.ActivePercent), gpuMetrics.FreqMHz)
+			gpuGauge.Title = fmt.Sprintf(" GPU %d%%  %dMHz ", int(gpuMetrics.ActivePercent), gpuMetrics.FreqMHz)
 		}
 	} else {
 		if gpuMetrics.Temp > 0 {
-			gpuGauge.Title = fmt.Sprintf("GPU Usage: %d%% @ %d MHz (%s)", int(gpuMetrics.ActivePercent), gpuMetrics.FreqMHz, formatTemp(float64(gpuMetrics.Temp)))
+			gpuGauge.Title = fmt.Sprintf(" GPU \u2022 %d%% \u2022 %dMHz \u2022 %s ", int(gpuMetrics.ActivePercent), gpuMetrics.FreqMHz, formatTemp(float64(gpuMetrics.Temp)))
 		} else {
-			gpuGauge.Title = fmt.Sprintf("GPU Usage: %d%% @ %d MHz", int(gpuMetrics.ActivePercent), gpuMetrics.FreqMHz)
+			gpuGauge.Title = fmt.Sprintf(" GPU \u2022 %d%% \u2022 %dMHz ", int(gpuMetrics.ActivePercent), gpuMetrics.FreqMHz)
 		}
 	}
 	gpuGauge.Percent = int(gpuMetrics.ActivePercent)
@@ -1014,9 +1031,9 @@ func updateGPUUI(gpuMetrics GPUMetrics) {
 	gpuSparkline.Data = gpuValues
 	gpuSparkline.MaxVal = 100 // GPU usage is 0-100%
 	if isCompactLayout() {
-		gpuSparklineGroup.Title = fmt.Sprintf("GPU %d%% (%.0f%%)", int(gpuMetrics.ActivePercent), avgGPU)
+		gpuSparklineGroup.Title = fmt.Sprintf(" GPU %d%% (%.0f%%) ", int(gpuMetrics.ActivePercent), avgGPU)
 	} else {
-		gpuSparklineGroup.Title = fmt.Sprintf("GPU History: %d%% (Avg: %.1f%%)", int(gpuMetrics.ActivePercent), avgGPU)
+		gpuSparklineGroup.Title = fmt.Sprintf(" GPU History \u2022 %d%% \u2022 Avg: %.1f%% ", int(gpuMetrics.ActivePercent), avgGPU)
 	}
 
 	// Update GPU history StepChart - use terminal width for reliable slicing
@@ -1036,7 +1053,7 @@ func updateGPUUI(gpuMetrics GPUMetrics) {
 		gpuHistoryChart.Data = [][]float64{visibleData}
 		gpuHistoryChart.MaxVal = 100 // GPU usage is 0-100%
 		gpuHistoryChart.DataLabels = []string{fmt.Sprintf("%.0f%%", gpuMetrics.ActivePercent)}
-		gpuHistoryChart.Title = fmt.Sprintf("GPU Usage History (Avg: %.1f%%)", avgGPU)
+		gpuHistoryChart.Title = fmt.Sprintf(" GPU Usage History \u2022 Avg: %.1f%% ", avgGPU)
 	}
 
 	if gpuMetrics.ActivePercent > 0 {
@@ -1096,15 +1113,15 @@ func updateNetDiskUI(netdiskMetrics NetDiskMetrics) {
 	}
 
 	if linkInfo != "" {
-		fmt.Fprintf(&sb, "Net (%s): ↑ %s/s ↓ %s/s\n", linkInfo, netOut, netIn)
+		fmt.Fprintf(&sb, "Net (%s)  \u2191 %s/s  \u2193 %s/s\n", linkInfo, netOut, netIn)
 	} else {
-		fmt.Fprintf(&sb, "Net: ↑ %s/s ↓ %s/s\n", netOut, netIn)
+		fmt.Fprintf(&sb, "Net  \u2191 %s/s  \u2193 %s/s\n", netOut, netIn)
 	}
 
 	// Disk metrics are in KB/s, convert to Bytes for formatBytes
 	diskRead := formatBytes(netdiskMetrics.ReadKBytesPerSec*1024, diskUnit)
 	diskWrite := formatBytes(netdiskMetrics.WriteKBytesPerSec*1024, diskUnit)
-	fmt.Fprintf(&sb, "I/O: R %s/s W %s/s\n", diskRead, diskWrite)
+	fmt.Fprintf(&sb, "I/O  R %s/s  W %s/s\n", diskRead, diskWrite)
 
 	volumes := getVolumes()
 	for i, v := range volumes {
@@ -1156,7 +1173,7 @@ func updateTBNetUI(tbStats []ThunderboltNetStats) {
 	}
 
 	// Show RDMA status and bandwidth in text, above device list
-	tbInfoParagraph.Text = fmt.Sprintf("%s | TB Net: ↓%s/s ↑%s/s\n%s", rdmaLabel, inStr, outStr, tbDeviceInfo)
+	tbInfoParagraph.Text = fmt.Sprintf("%s \u2502 TB Net: \u2193 %s/s \u2191 %s/s\n%s", rdmaLabel, inStr, outStr, tbDeviceInfo)
 
 	// Update TB Net sparklines with separate download/upload
 	// Shift values left and add new values
@@ -1184,7 +1201,7 @@ func updateTBNetUI(tbStats []ThunderboltNetStats) {
 
 	// Update sparklines and group title
 	if tbNetSparklineGroup != nil {
-		tbNetSparklineGroup.Title = fmt.Sprintf("TB Net: ↓%s/s ↑%s/s", inStr, outStr)
+		tbNetSparklineGroup.Title = fmt.Sprintf(" TB Net \u2193 %s/s  \u2191 %s/s ", inStr, outStr)
 		if tbNetSparklineIn != nil {
 			tbNetSparklineIn.Data = tbNetInValues
 			tbNetSparklineIn.MaxVal = maxValIn * 1.1

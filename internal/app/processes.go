@@ -443,7 +443,7 @@ func buildHeader(maxWidths map[string]int, themeColorStr, selectedHeaderFg strin
 		header += fmt.Sprintf("[%s](fg:%s,bg:%s)", colText, selectedHeaderFg, themeColorStr)
 
 		if i < len(columns)-1 {
-			header += fmt.Sprintf("[%s](fg:%s,bg:%s)", "|", selectedHeaderFg, themeColorStr)
+			header += fmt.Sprintf("[%s](fg:%s,bg:%s)", "\u2502", selectedHeaderFg, themeColorStr)
 		}
 	}
 	return header

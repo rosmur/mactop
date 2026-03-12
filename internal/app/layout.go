@@ -60,11 +60,11 @@ func applyLayout(layoutName string) {
 	termWidth, termHeight := ui.TerminalDimensions()
 	if mainBlock != nil {
 		mainBlock.SetRect(0, 0, termWidth, termHeight)
-		mainBlock.TitleBottomLeft = fmt.Sprintf(" %d/%d layout (%s) ", currentLayoutNum+1, totalLayouts, currentColorName)
+		mainBlock.TitleBottomLeft = fmt.Sprintf(" %d/%d layout \u2022 %s ", currentLayoutNum+1, totalLayouts, currentColorName)
 		if termWidth < 93 {
 			mainBlock.TitleBottom = ""
 		} else {
-			mainBlock.TitleBottom = " Info: i | Layout: l | Color: c | BG: b | Exit: q "
+			mainBlock.TitleBottom = " i:info  l:layout  c:color  b:bg  q:exit"
 		}
 	}
 	grid = ui.NewGrid()

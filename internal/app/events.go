@@ -75,7 +75,7 @@ func updateLayout(w, h int) {
 	if w < 93 {
 		mainBlock.TitleBottom = ""
 	} else {
-		mainBlock.TitleBottom = " Info: i | Layout: l | Color: c | BG: b | Exit: q "
+		mainBlock.TitleBottom = " i:info  l:layout  c:color  b:bg  q:exit"
 	}
 	if w > 2 && h > 2 {
 		grid.SetRect(1, 1, w-1, h-1)

@@ -53,7 +53,7 @@ func buildInfoLines(themeColor string) []string {
 
 	infoLines := []string{
 		fmt.Sprintf("[%s@%s](fg:%s,mod:bold)", cachedCurrentUser, cachedHostname, themeColor),
-		"-------------------------",
+		"\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500",
 		formatLine("OS", fmt.Sprintf("macOS %s", cachedOSVersion)),
 		formatLine("Host", cachedModelName),
 		formatLine("Kernel", cachedKernelVersion),
@@ -86,7 +86,7 @@ func buildInfoLines(themeColor string) []string {
 	infoLines = append(infoLines, buildNetworkLinkLines(formatLine)...)
 	infoLines = append(infoLines, buildVolumeLines(formatLine)...)
 
-	infoLines = append(infoLines, "-------------------------")
+	infoLines = append(infoLines, "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500")
 
 	tbIn := formatBytes(lastTBInBytes, networkUnit)
 	tbOut := formatBytes(lastTBOutBytes, networkUnit)
@@ -132,7 +132,7 @@ func buildVolumeLines(formatLine func(string, string) string) []string {
 	var lines []string
 	volumes := getVolumes()
 	if len(volumes) > 0 {
-		lines = append(lines, "-------------------------")
+		lines = append(lines, "\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500")
 		for _, v := range volumes {
 			used := formatBytes(v.Used*1e9, diskUnit)
 			total := formatBytes(v.Total*1e9, diskUnit)
@@ -193,7 +193,7 @@ func buildInfoText() string {
 }
 
 func getThemeColor() string {
-	themeColor := "green"
+	themeColor := "#7AA2F7"
 	if currentConfig.Theme != "" {
 		if currentConfig.Theme == "1977" {
 			themeColor = "green"

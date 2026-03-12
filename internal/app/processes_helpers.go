@@ -27,6 +27,8 @@ func resolveProcessThemeColor() (string, string) {
 		// Check if the theme is a hex color
 		if IsHexColor(currentConfig.Theme) {
 			themeColorStr = currentConfig.Theme
+		} else if IsModernTheme() {
+			themeColorStr = "#7AA2F7"
 		} else if IsCatppuccinTheme(currentConfig.Theme) {
 			themeColorStr = GetCatppuccinHex(currentConfig.Theme, "Primary")
 		} else if IsLightMode && currentConfig.Theme == "white" {
@@ -91,7 +93,7 @@ func getProcessListTitle() (string, ui.Style) {
 	} else if isFrozen {
 		return " Process List [FROZEN] (f to resume) ", ui.NewStyle(titleColor, CurrentBgColor, ui.ModifierBold)
 	}
-	return "Process List (↑/↓ scroll, / search, f freeze, F9 kill)", ui.NewStyle(titleColor, CurrentBgColor)
+	return " Process List  \u2502  \u2191\u2193 scroll  /search  f:freeze  F9:kill ", ui.NewStyle(titleColor, CurrentBgColor)
 }
 
 func attemptKillProcess() {
