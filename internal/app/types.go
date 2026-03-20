@@ -204,6 +204,15 @@ func (w *CPUCoreWidget) calculateLayout(availableWidth, availableHeight, totalCo
 	return cols, rows, colXs, colWidths
 }
 
+// coreBaseColor returns the base color for a core based on whether it's an E-core or P-core.
+// E-cores use a cyan/teal color, P-cores use a warm orange/amber color.
+func (w *CPUCoreWidget) coreBaseColor(index int, themeColor ui.Color) ui.Color {
+	if index < w.eCoreCount {
+		return ui.NewRGBColor(0, 200, 200) // Cyan for efficiency cores
+	}
+	return ui.NewRGBColor(255, 160, 50) // Orange/amber for performance cores
+}
+
 func (w *CPUCoreWidget) drawCore(buf *ui.Buffer, x, y, barWidth, index int, usage float64, themeColor ui.Color) {
 	labelWidth := 3
 	label := fmt.Sprintf("%d", index)
@@ -213,7 +222,8 @@ func (w *CPUCoreWidget) drawCore(buf *ui.Buffer, x, y, barWidth, index int, usag
 	if len(label) < labelWidth {
 		label = fmt.Sprintf("%-*s", labelWidth, label)
 	}
-	buf.SetString(label, ui.NewStyle(themeColor, CurrentBgColor), image.Pt(x, y))
+	baseColor := w.coreBaseColor(index, themeColor)
+	buf.SetString(label, ui.NewStyle(baseColor, CurrentBgColor), image.Pt(x, y))
 
 	availWidth := barWidth - labelWidth
 	if x+labelWidth+availWidth > w.Inner.Max.X {
@@ -243,13 +253,11 @@ func (w *CPUCoreWidget) drawCore(buf *ui.Buffer, x, y, barWidth, index int, usag
 				color = ui.ColorRed
 			case usage >= 40:
 				color = ui.ColorYellow
-			case usage >= 30:
-				color = ui.ColorSkyBlue
 			default:
-				color = themeColor
+				color = baseColor
 			}
 		} else {
-			color = themeColor
+			color = baseColor
 		}
 		buf.SetString(char, ui.NewStyle(color, CurrentBgColor), image.Pt(x+labelWidth+1+bx, y))
 	}

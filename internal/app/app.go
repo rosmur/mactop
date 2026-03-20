@@ -78,11 +78,12 @@ func setupUI() {
 	gauges := []*w.Gauge{
 		w.NewGauge(), w.NewGauge(), w.NewGauge(), w.NewGauge(),
 	}
-	titles := []string{"CPU", "GPU", "Memory", "ANE"}
+	titles := []string{"CPU", "GPU", "MEMORY", "ANE"}
 	for i, gauge := range gauges {
 		gauge.Percent = 0
 		gauge.Title = titles[i]
 		gauge.BorderRounded = true
+		gauge.TitleStyle.Modifier = ui.ModifierBold
 	}
 	cpuGauge, gpuGauge, memoryGauge, aneGauge = gauges[0], gauges[1], gauges[2], gauges[3]
 
@@ -126,6 +127,7 @@ func setupUI() {
 	swapUsedHistory = make([]float64, numPoints)
 	cpuUsageHistory = make([]float64, numPoints)
 	powerUsageHistory = make([]float64, numPoints)
+	aneUsageHistory = make([]float64, numPoints)
 
 	sparkline = w.NewSparkline()
 	sparkline.MaxHeight = 100
@@ -172,7 +174,7 @@ func setupUI() {
 	powerHistoryChart.BorderRounded = true
 
 	memoryHistoryChart = w.NewStepChart()
-	memoryHistoryChart.Title = " Memory/Swap History "
+	memoryHistoryChart.Title = " MEMORY/Swap History "
 	memoryHistoryChart.ShowAxes = false
 	memoryHistoryChart.ShowRightAxis = true
 	memoryHistoryChart.LineColors = []ui.Color{ui.ColorBlue, ui.ColorMagenta}
@@ -185,10 +187,18 @@ func setupUI() {
 	cpuHistoryChart.LineColors = []ui.Color{ui.ColorGreen}
 	cpuHistoryChart.BorderRounded = true
 
+	aneHistoryChart = w.NewStepChart()
+	aneHistoryChart.Title = " ANE Usage History "
+	aneHistoryChart.ShowAxes = false
+	aneHistoryChart.ShowRightAxis = true
+	aneHistoryChart.LineColors = []ui.Color{ui.ColorSkyBlue}
+	aneHistoryChart.BorderRounded = true
+
 	updateProcessList()
 
 	cpuCoreWidget = NewCPUCoreWidget(appleSiliconModel)
 	cpuCoreWidget.BorderRounded = true
+	cpuCoreWidget.TitleStyle.Modifier = ui.ModifierBold
 	eCoreCount = appleSiliconModel.ECoreCount
 	pCoreCount = appleSiliconModel.PCoreCount
 	cpuCoreWidget.Title = fmt.Sprintf(" CPU %dC (%dE/%dP) ",
@@ -796,8 +806,11 @@ func updateCPUHistory(totalUsage float64) {
 
 	if cpuHistoryChart != nil {
 		termWidth, _ := GetCachedTerminalDimensions()
-		// CPU Chart is usually half width in LayoutHistoryFull
+		// CPU Chart width depends on layout
 		visibleWidth := (termWidth / 2) - 4
+		if currentConfig.DefaultLayout == LayoutDefault {
+			visibleWidth = (termWidth / 4) - 4
+		}
 		if visibleWidth <= 0 || visibleWidth > len(cpuUsageHistory) {
 			visibleWidth = len(cpuUsageHistory)
 		}
@@ -844,6 +857,9 @@ func updateMemoryHistory(memoryMetrics MemoryMetrics) {
 	if memoryHistoryChart != nil {
 		termWidth, _ := GetCachedTerminalDimensions()
 		visibleWidth := (termWidth / 2) - 4 // Half width, account for borders
+		if currentConfig.DefaultLayout == LayoutDefault {
+			visibleWidth = (termWidth / 4) - 4
+		}
 		if visibleWidth <= 0 || visibleWidth > len(memoryUsedHistory) {
 			visibleWidth = len(memoryUsedHistory)
 		}
@@ -857,7 +873,7 @@ func updateMemoryHistory(memoryMetrics MemoryMetrics) {
 			fmt.Sprintf("%.1fGB", usedGB),
 			fmt.Sprintf("%.1fGB", swapGB),
 		}
-		memoryHistoryChart.Title = fmt.Sprintf(" Memory \u2022 %.1f/%.1fGB \u2022 Swap: %.1fGB ",
+		memoryHistoryChart.Title = fmt.Sprintf(" MEMORY • %.1f/%.1fGB • Swap: %.1fGB ",
 			usedGB, totalGB, swapGB)
 	}
 }
@@ -869,6 +885,28 @@ func finalizeCPUUI(totalUsage float64, coreUsages []float64, cpuMetrics CPUMetri
 	// Update gauge colors with dynamic saturation if 1977 theme is active
 	if currentConfig.Theme == "1977" {
 		update1977GaugeColors()
+	}
+}
+
+func updateANEHistory(aneUtil float64) {
+	for i := 0; i < len(aneUsageHistory)-1; i++ {
+		aneUsageHistory[i] = aneUsageHistory[i+1]
+	}
+	aneUsageHistory[len(aneUsageHistory)-1] = aneUtil
+
+	if aneHistoryChart != nil {
+		termWidth, _ := GetCachedTerminalDimensions()
+		visibleWidth := (termWidth / 4) - 4
+		if visibleWidth <= 0 || visibleWidth > len(aneUsageHistory) {
+			visibleWidth = len(aneUsageHistory)
+		}
+		if visibleWidth > 0 {
+			visibleData := aneUsageHistory[len(aneUsageHistory)-visibleWidth:]
+			aneHistoryChart.Data = [][]float64{visibleData}
+			aneHistoryChart.MaxVal = 100
+			aneHistoryChart.DataLabels = []string{fmt.Sprintf("%.0f%%", aneUtil)}
+			aneHistoryChart.Title = fmt.Sprintf(" ANE History • %.1f%% ", aneUtil)
+		}
 	}
 }
 
@@ -895,9 +933,10 @@ func updateCPUGaugeTitles(totalUsage float64, cpuMetrics CPUMetrics) {
 	if isCompactLayout() {
 		aneGauge.Title = fmt.Sprintf(" ANE %.1fW ", cpuMetrics.ANEW)
 	} else {
-		aneGauge.Title = fmt.Sprintf(" ANE \u2022 %.1f%% \u2022 %.2fW ", aneUtil, cpuMetrics.ANEW)
+		aneGauge.Title = fmt.Sprintf(" ANE • %.1f%% • %.2fW ", aneUtil, cpuMetrics.ANEW)
 	}
 	aneGauge.Percent = int(aneUtil)
+	updateANEHistory(aneUtil)
 }
 
 func updatePowerChartText(cpuMetrics CPUMetrics, thermalStr string) {
@@ -926,9 +965,9 @@ func updatePowerChartText(cpuMetrics CPUMetrics, thermalStr string) {
 
 func updateMemoryGaugeTitle(memoryMetrics MemoryMetrics) {
 	if isCompactLayout() {
-		memoryGauge.Title = fmt.Sprintf(" Mem %.0f/%.0fG ", float64(memoryMetrics.Used)/1024/1024/1024, float64(memoryMetrics.Total)/1024/1024/1024)
+		memoryGauge.Title = fmt.Sprintf(" MEMORY %.0f/%.0fG ", float64(memoryMetrics.Used)/1024/1024/1024, float64(memoryMetrics.Total)/1024/1024/1024)
 	} else {
-		memoryGauge.Title = fmt.Sprintf(" Memory \u2022 %.1f/%.1fGB \u2022 Swap: %.1f/%.1fGB ",
+		memoryGauge.Title = fmt.Sprintf(" MEMORY • %.1f/%.1fGB • Swap: %.1f/%.1fGB ",
 			float64(memoryMetrics.Used)/1024/1024/1024,
 			float64(memoryMetrics.Total)/1024/1024/1024,
 			float64(memoryMetrics.SwapUsed)/1024/1024/1024,
@@ -1040,10 +1079,12 @@ func updateGPUUI(gpuMetrics GPUMetrics) {
 	if gpuHistoryChart != nil {
 		termWidth, _ := GetCachedTerminalDimensions()
 
-		// Determine full vs half width based on layout
+		// Determine width based on layout
 		visibleWidth := termWidth - 4
 		if currentConfig.DefaultLayout == LayoutHistoryFull {
 			visibleWidth = (termWidth / 2) - 4
+		} else if currentConfig.DefaultLayout == LayoutDefault {
+			visibleWidth = (termWidth / 4) - 4
 		}
 
 		if visibleWidth <= 0 || visibleWidth > len(gpuValues) {

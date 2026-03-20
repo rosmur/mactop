@@ -246,6 +246,7 @@ func applyModernTheme(lightMode bool) {
 	styleStepChart(powerHistoryChart, p.Power)
 	styleStepChart(memoryHistoryChart, p.Memory)
 	styleStepChart(cpuHistoryChart, p.CPU)
+	styleStepChart(aneHistoryChart, p.ANE)
 
 	// Paragraphs
 	styleParagraph(PowerChart, p.Power)
@@ -342,6 +343,7 @@ func applyCustomWidgetColors(theme *CustomThemeConfig, fgColor ui.Color) {
 	styleStepChart(powerHistoryChart, powerColor)
 	styleStepChart(memoryHistoryChart, resolveCustomColor(theme.Memory, fgColor))
 	styleStepChart(cpuHistoryChart, resolveCustomColor(theme.CPU, fgColor))
+	styleStepChart(aneHistoryChart, resolveCustomColor(theme.ANE, fgColor))
 
 	// Paragraphs
 	styleParagraph(PowerChart, powerColor)
@@ -401,7 +403,7 @@ func applyThemeToSparklines(color ui.Color) {
 }
 
 func applyThemeToStepCharts(color ui.Color) {
-	for _, sc := range []*w.StepChart{gpuHistoryChart, powerHistoryChart, memoryHistoryChart, cpuHistoryChart} {
+	for _, sc := range []*w.StepChart{gpuHistoryChart, powerHistoryChart, memoryHistoryChart, cpuHistoryChart, aneHistoryChart} {
 		styleStepChart(sc, color)
 	}
 }
@@ -826,7 +828,7 @@ func applyBackgroundToSparklines(bgColor ui.Color) {
 }
 
 func applyBackgroundToStepCharts(bgColor ui.Color) {
-	stepCharts := []*w.StepChart{gpuHistoryChart, powerHistoryChart, memoryHistoryChart, cpuHistoryChart}
+	stepCharts := []*w.StepChart{gpuHistoryChart, powerHistoryChart, memoryHistoryChart, cpuHistoryChart, aneHistoryChart}
 	for _, sc := range stepCharts {
 		if sc != nil {
 			sc.BackgroundColor = bgColor
